@@ -1,0 +1,30 @@
+table,column,expected_type,description,example_value,notes
+raw_sellers,seller_id,string,Unique seller identifier,S0001,A few rows carry '_DUP' suffix — injected near-duplicates
+raw_sellers,seller_name,string,Business/company name of the seller,"Ellis, Baker and Wright",Some duplicate rows have inconsistent casing/whitespace
+raw_sellers,category,string (categorical),Primary product category the seller lists in,Electronics,Inconsistent casing/whitespace injected — needs normalisation before grouping
+raw_sellers,region,string (categorical),Marketplace region the seller operates in,North,~10% missing — decide impute vs flag vs leave null
+raw_sellers,join_date,date,Date the seller joined the marketplace,2024-01-15 / 01/15/2024 / 15-Jan-2024,Three different date formats mixed in — must standardise before any date math
+raw_orders,order_id,string,Unique order identifier,O0000123,-
+raw_orders,seller_id,string,Foreign key to sellers,S0001,-
+raw_orders,customer_id,string,Foreign key to the buyer,C012345,~1.5% missing
+raw_orders,category,string (categorical),Product category for this order,Electronics,-
+raw_orders,order_date,date,Date the order was placed,2024-03-11 / 03/11/2024 / 11-Mar-2024,Mixed formats injected
+raw_orders,order_value,numeric (currency),Order value in USD,"$1,245.00 / 87.50 / -12.30","Stored as string for ~20% of rows; a few negative values are data-entry errors (remove candidates); ~25 rows are genuine high-value outliers (cap candidates, not errors)"
+raw_orders,quantity,integer,Units purchased in the order,1 / 500,A handful of bulk-order outliers (150-500 units) vs. normal 1-4
+raw_returns,return_id,string,Unique return identifier,R0000456,Some duplicated rows (pipeline replay)
+raw_returns,order_id,string,Foreign key to orders,O0000123,-
+raw_returns,seller_id,string,Foreign key to sellers,S0001,-
+raw_returns,return_date,date,Date the return was filed,2024-03-20,-
+raw_returns,return_reason,string (categorical),Buyer-stated reason for the return,Damaged on arrival,~4% missing
+raw_returns,refund_amount,numeric (currency),Amount refunded to the buyer,42.50,A few rows exceed the original order_value (impossible — data integrity outlier) or are negative (invalid)
+raw_returns,return_status,string (categorical),Processing status of the return,Completed / COMPLETED / complete ,Inconsistent casing and label variants injected
+raw_reviews,review_id,string,Unique review identifier,REV0000789,Some duplicated rows
+raw_reviews,order_id,string,Foreign key to orders,O0000123,-
+raw_reviews,seller_id,string,Foreign key to sellers,S0001,-
+raw_reviews,customer_id,string,Foreign key to the buyer,C012345,-
+raw_reviews,review_date,date,Date the review was posted,2024-03-25,~1% missing
+raw_reviews,rating,integer (1-5),Star rating given by the buyer,5 / '5 stars' / '5/5',Stored as free text for ~15% of rows — needs parsing to int before analysis
+raw_reviews,review_text,string (free text),The buyer's written review,'Great quality...',Some rows have leading/trailing whitespace or ALL CAPS; ~2% missing
+raw_reviews,sentiment_label,string (categorical),positive / neutral / negative classification of the review,positive,-
+raw_reviews,sentiment_score,float (-1 to 1 expected),Numeric sentiment strength,0.62,"~15 rows have out-of-range values (5.0, -8.1, etc) — pipeline/data-entry glitches, clear outliers"
+seller_monthly_metrics,avg_response_time_hours,float,Average seller response time to buyer messages that month,6.4,"NEW — engineered from the same hidden 'operational strain' factor that drives return_rate that month, not the other way around. It will correlate with return_rate in your analysis; the point of the exercise is to reason about WHY (confounding operational strain) rather than concluding slow responses cause returns"
